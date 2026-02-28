@@ -1,0 +1,136 @@
+using System;
+
+public class Program
+{
+    static Random rand = new Random(); 
+
+    public static void Main()
+    {
+        Console.WriteLine(" ██████╗  █████╗ ███╗   ███╗███████╗   ███╗   ███╗███████╗███╗   ██╗██╗   ██╗ ");
+        Console.WriteLine("██╔════╝ ██╔══██╗████╗ ████║██╔════╝   ████╗ ████║██╔════╝████╗  ██║██║   ██║");
+        Console.WriteLine("██║  ███╗███████║██╔████╔██║█████╗     ██╔████╔██║█████╗  ██╔██╗ ██║██║   ██║");
+        Console.WriteLine("██║   ██║██╔══██║██║╚██╔╝██║██╔══╝     ██║╚██╔╝██║██╔══╝  ██║╚██╗██║██║   ██║");
+        Console.WriteLine("╚██████╔╝██║  ██║██║ ╚═╝ ██║███████╗   ██║ ╚═╝ ██║███████╗██║ ╚████║╚██████╔╝");
+        Console.WriteLine(" ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝   ╚═╝     ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝");
+		while (true)
+		{
+		Console.WriteLine();
+        Console.WriteLine("Press 1 to start Naughts & Crosses (PvP)");
+        Console.WriteLine("Press 2 to start Scissors, Paper, Rock (PvC)");
+        Console.WriteLine("Please select an option");
+
+        string choice = Console.ReadLine();
+
+        switch (choice)
+        {
+            case "1": PlayNC(); break;
+            case "2": PlayRPS(); break;
+            case "3": return;
+        }
+    }
+}
+    static void PlayNC()
+{
+    string[] grid = new string[9] { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+    bool player1Turn = true;
+    int numTurns = 0;
+
+    while (!CheckVictory(grid) && numTurns != 9)
+    {
+        PrintGrid(grid);
+
+        if (player1Turn)
+            Console.WriteLine("Player 1 Turn!");
+        else
+            Console.WriteLine("Player 2 Turn!");
+
+        string choice = Console.ReadLine();
+
+        if (grid.Contains(choice) && choice != "X" && choice != "O")
+        {
+            int gridIndex = Convert.ToInt32(choice) - 1;
+            if (player1Turn) grid[gridIndex] = "X";
+            else grid[gridIndex] = "O";
+            numTurns++;
+            player1Turn = !player1Turn;
+        }
+        else
+        {
+            Console.WriteLine("Invalid move! Try again.");
+        }
+    } 
+
+    PrintGrid(grid);
+    if (CheckVictory(grid))
+    Console.WriteLine(player1Turn ? "Player 2 wins!" : "Player 1 wins!");
+    else Console.WriteLine("Tie!");
+}
+
+    static void PrintGrid(string[] grid)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                Console.Write(grid[i * 3 + j] + "|");
+            }
+            Console.WriteLine("");
+            Console.WriteLine("------");
+        }
+    }
+
+    static bool CheckVictory(string[] grid)
+    {
+        bool row1 = grid[0] == grid[1] && grid[1] == grid[2];
+        bool row2 = grid[3] == grid[4] && grid[4] == grid[5];
+        bool row3 = grid[6] == grid[7] && grid[7] == grid[8];
+        bool col1 = grid[0] == grid[3] && grid[3] == grid[6];
+        bool col2 = grid[1] == grid[4] && grid[4] == grid[7];
+        bool col3 = grid[2] == grid[5] && grid[5] == grid[8];
+        bool diagDown = grid[0] == grid[4] && grid[4] == grid[8];
+        bool diagUp = grid[6] == grid[4] && grid[4] == grid[2];
+
+        return row1 || row2 || row3 || col1 || col2 || col3 || diagDown || diagUp;
+    }
+
+   static void PlayRPS()
+{
+    int playerWins = 0;
+    int computerWins = 0;
+
+    for (int round = 1; round <= 3; round++)
+    {
+        Console.WriteLine($"Round {round}");
+        Console.WriteLine("Press 1 for Rock, 2 for Paper, and 3 for Scissors");
+
+        int userInput;
+        int.TryParse(Console.ReadLine(), out userInput);
+
+        int computerInput = randomNumberGenerator();
+        Console.WriteLine($"The player chose {userInput}");
+        Console.WriteLine($"The computer chose {computerInput}");
+
+        if (computerInput == userInput)
+            Console.WriteLine("It's a draw!");
+        else if (computerInput == 1 && userInput == 2) { Console.WriteLine("Player wins!"); playerWins++; }
+        else if (computerInput == 2 && userInput == 1) { Console.WriteLine("Player loses!"); computerWins++; }
+        else if (computerInput == 3 && userInput == 1) { Console.WriteLine("Player loses!"); computerWins++; }
+        else if (computerInput == 1 && userInput == 3) { Console.WriteLine("Player wins!"); playerWins++; }
+        else if (computerInput == 2 && userInput == 3) { Console.WriteLine("Player loses!"); computerWins++; }
+        else if (computerInput == 3 && userInput == 2) { Console.WriteLine("Player wins!"); playerWins++; }
+    }
+
+    Console.WriteLine($"Final Score - Player: {playerWins}, Computer: {computerWins}");
+    if (playerWins > computerWins) Console.WriteLine("Player wins the match!");
+    else if (computerWins > playerWins) Console.WriteLine("Computer wins the match!");
+    else Console.WriteLine("It's a draw!");
+}
+
+    static int randomNumberGenerator()
+    {
+        int randomValue = rand.Next(1, 4);
+        return randomValue;
+    }
+
+   
+}
